@@ -1,0 +1,30 @@
+name: Update PWA Cache Version
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  update-cache-version:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out code
+      uses: actions/checkout@v2
+
+    - name: Get short SHA
+      id: sha
+      run: echo "sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+
+    - name: Update cache version in sw.js
+      run: |
+        sed -i "s/CACHE_VERSION/${{ steps.sha.outputs.sha }}/g" testpwa/sw.js
+
+    - name: Commit changes
+      run: |
+        git config --global user.name 'github-actions[bot]'
+        git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+        git add testpwa/sw.js
+        git commit -m "Update PWA cache version to ${{ steps.sha.outputs.sha }} [skip ci]"
+        git push

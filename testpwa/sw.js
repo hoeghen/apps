@@ -1,4 +1,4 @@
-const CACHE_NAME = 'test-pwa-cache-v1';
+const CACHE_NAME = 'CACHE_VERSION';
 const urlsToCache = [
   '.',
   'index.html',
@@ -25,5 +25,18 @@ self.addEventListener('fetch', event => {
         return fetch(event.request);
       }
     )
+  );
+});
+
+self.addEventListener('activate', event => {
+  var cacheKeeplist = [CACHE_NAME];
+  event.waitUntil(
+    caches.keys().then(keyList => {
+      return Promise.all(keyList.map(key => {
+        if (cacheKeeplist.indexOf(key) === -1) {
+          return caches.delete(key);
+        }
+      }));
+    })
   );
 });
